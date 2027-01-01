@@ -10,24 +10,20 @@ jobs:
   ftp:
     runs-on: ubuntu-latest
     env:
-      FTP_HOST: app.canonet.ne.jp
+      FTP_HOST: tender-house.com
       FTP_USER: fe011901
     steps:
       - uses: actions/checkout@v4
       - name: FTP list
         if: ${{ inputs.action == 'list' }}
         run: |
-          echo "=== D: curl tender-house.com ==="
-          curl -sv --connect-timeout 15 --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://tender-house.com/htdocs/" 2>&1 | tail -40 || true
-          echo "=== E: curl direct IP ==="
-          curl -sv --connect-timeout 15 --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://210.134.168.5/htdocs/" 2>&1 | tail -40 || true
-          echo "=== F: curl ftp.canonet.ne.jp ==="
-          curl -sv --connect-timeout 15 --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://ftp.canonet.ne.jp/htdocs/" 2>&1 | tail -40 || true
-          echo "=== DONE ==="
+          curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://$FTP_HOST/htdocs/"
       - name: FTP install
         if: ${{ inputs.action == 'install' }}
         run: |
-          curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -T .htaccess "ftp://$FTP_HOST/htdocs/.htaccess" || curl -sS --ssl-reqd --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -T .htaccess "ftp://$FTP_HOST/htdocs/.htaccess"
+          curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://$FTP_HOST/htdocs/index.html" -o index_backup.html
+          curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -T index_backup.html "ftp://$FTP_HOST/htdocs/index_backup_20270101.html"
+          curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -T .htaccess "ftp://$FTP_HOST/htdocs/.htaccess"
           sleep 5
           curl -sI http://tender-house.com/ | head -20
           curl -sI http://www.tender-house.com/ | head -20
