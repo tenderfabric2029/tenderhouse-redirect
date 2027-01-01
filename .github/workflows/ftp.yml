@@ -21,8 +21,6 @@ jobs:
       - name: FTP install
         if: ${{ inputs.action == 'install' }}
         run: |
-          curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://$FTP_HOST/htdocs/index.html" -o index_backup.html
-          curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -T index_backup.html "ftp://$FTP_HOST/htdocs/index_backup_20270101.html"
           curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -T .htaccess "ftp://$FTP_HOST/htdocs/.htaccess"
           sleep 5
           curl -sI http://tender-house.com/ | head -20
