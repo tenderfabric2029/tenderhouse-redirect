@@ -17,7 +17,14 @@ jobs:
       - name: FTP list
         if: ${{ inputs.action == 'list' }}
         run: |
-          curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://$FTP_HOST/htdocs/" || curl -sS --ssl-reqd --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://$FTP_HOST/htdocs/"
+          echo "=== A: curl PASV app ==="
+          curl -sv --disable-epsv --connect-timeout 15 --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://$FTP_HOST/htdocs/" 2>&1 | tail -40 || true
+          echo "=== B: curl www7 ==="
+          curl -sv --connect-timeout 15 --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://www7.canonet.ne.jp/htdocs/" 2>&1 | tail -40 || true
+          echo "=== C: lftp app ==="
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp >/dev/null 2>&1 || true
+          lftp -d -u "$FTP_USER,${{ secrets.FTP_PASSWORD }}" -e "set net:timeout 20; set net:max-retries 1; set ftp:ssl-allow no; ls /htdocs; bye" "$FTP_HOST" 2>&1 | tail -60 || true
+          echo "=== DONE ==="
       - name: FTP install
         if: ${{ inputs.action == 'install' }}
         run: |
