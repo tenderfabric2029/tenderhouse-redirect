@@ -30,9 +30,14 @@ jobs:
         run: |
           curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -T site_index.html "ftp://$FTP_HOST/htdocs/index.html"
           curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -Q "DELE /htdocs/.htaccess" "ftp://$FTP_HOST/htdocs/"
-          sleep 5
-          curl -sI http://tender-house.com/ | head -20
-          curl -sI http://www.tender-house.com/ | head -20
+          sleep 30
+          for i in 1 2 3; do
+            echo "--- attempt $i ---"
+            curl -sI --max-time 20 http://tender-house.com/ | head -6 || true
+            curl -sI --max-time 20 http://www.tender-house.com/ | head -6 || true
+            sleep 10
+          done
+          curl -s --max-time 20 http://tender-house.com/ | grep -o "<title>[^<]*</title>" || true
       - name: FTP remove
         if: ${{ inputs.action == 'remove' }}
         run: |
