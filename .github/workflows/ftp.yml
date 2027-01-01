@@ -1,0 +1,31 @@
+name: ftp-htaccess
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'list / install / remove'
+        required: true
+        default: 'list'
+jobs:
+  ftp:
+    runs-on: ubuntu-latest
+    env:
+      FTP_HOST: app.canonet.ne.jp
+      FTP_USER: fe011901
+    steps:
+      - uses: actions/checkout@v4
+      - name: FTP list
+        if: ${{ inputs.action == 'list' }}
+        run: |
+          curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://$FTP_HOST/htdocs/" || curl -sS --ssl-reqd --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" "ftp://$FTP_HOST/htdocs/"
+      - name: FTP install
+        if: ${{ inputs.action == 'install' }}
+        run: |
+          curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -T .htaccess "ftp://$FTP_HOST/htdocs/.htaccess" || curl -sS --ssl-reqd --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -T .htaccess "ftp://$FTP_HOST/htdocs/.htaccess"
+          sleep 5
+          curl -sI http://tender-house.com/ | head -20
+          curl -sI http://www.tender-house.com/ | head -20
+      - name: FTP remove
+        if: ${{ inputs.action == 'remove' }}
+        run: |
+          curl -sS --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -Q "DELE /htdocs/.htaccess" "ftp://$FTP_HOST/htdocs/" || curl -sS --ssl-reqd --user "$FTP_USER:${{ secrets.FTP_PASSWORD }}" -Q "DELE /htdocs/.htaccess" "ftp://$FTP_HOST/htdocs/"
